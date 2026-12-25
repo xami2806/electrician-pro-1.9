@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07131f"><meta name="description" content="Electrician Assistant para Meta Ray-Ban Display">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Electrician Assistant 1.0</title>
+<style>
+:root{color-scheme:dark;--bg:#07131f;--panel:#102235;--line:#29445b;--cyan:#83e2ff;--txt:#f3f8fc;--muted:#a9bfce;--green:#8cf0b0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:16px 16px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#07131fee;backdrop-filter:blur(10px);z-index:2}
+h1{font-size:20px;margin:0;color:var(--cyan)}header p{margin:3px 0 0;color:var(--muted);font-size:12px}
+main{max-width:760px;margin:auto;padding:14px; padding-bottom:40px}
+nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+button,.tile{border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:12px;padding:13px;text-align:left;font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+button.active,.primary{border-color:var(--cyan);background:#15344b}
+.tile b{display:block;color:var(--cyan);font-size:14px}.tile small{color:var(--muted)}
+section{display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px}
+section.active{display:block}h2{font-size:18px;margin:0 0 12px;color:var(--cyan)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#07131f;color:var(--txt);font:inherit}
+textarea{min-height:90px} .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.action{margin-top:12px;width:100%;text-align:center}.result{margin-top:12px;padding:12px;border-radius:10px;background:#07131f;border:1px solid var(--line);white-space:pre-wrap}
+.note{font-size:12px;color:var(--muted)}.warn{color:#ffd18a}.good{color:var(--green)}
+ul{padding-left:20px}.entry{border-top:1px solid var(--line);padding:10px 0}
+footer{font-size:11px;color:var(--muted);padding:10px;text-align:center}
+@media(min-width:650px){nav{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>ELECTRICIAN ASSISTANT</h1><p>Commercial Electrical Toolkit · v1.0 · AWG / ft / in / V / A</p></header>
+<main>
+<nav id="nav">
+<button class="tile active" data-tab="home"><b>HOME</b><small>Panel principal</small></button>
+<button class="tile" data-tab="voltage"><b>VOLTAGE DROP</b><small>Caída de voltaje</small></button>
+<button class="tile" data-tab="conduit"><b>CONDUIT FILL</b><small>Área y ocupación</small></button>
+<button class="tile" data-tab="ohm"><b>OHM / POWER</b><small>V, A, W, Ω</small></button>
+<button class="tile" data-tab="panel"><b>PANEL NOTES</b><small>Notas de circuitos</small></button>
+<button class="tile" data-tab="reports"><b>JOB REPORTS</b><small>Reportes diarios</small></button>
+<button class="tile" data-tab="ai"><b>AI ASSISTANT</b><small>Conectar servicio IA</small></button>
+<button class="tile" data-tab="backup"><b>BACKUP</b><small>Exportar / importar</small></button>
+</nav>
+
+<section id="home" class="active">
+<h2>Welcome / Bienvenido</h2>
+<p>Herramientas rápidas para trabajo eléctrico comercial. Diseñada para navegación simple con controles grandes y alto contraste.</p>
+<div class="result"><span class="good">LOCAL MODE ACTIVE</span><br>Las notas y reportes se guardan en este navegador mediante almacenamiento local.</div>
+<p class="note">En gafas, usa navegación direccional y selección cuando el navegador de Web Apps exponga esos eventos. En iPhone, toca los botones.</p>
+</section>
+
+<section id="voltage">
+<h2>Voltage Drop Calculator</h2>
+<div class="row"><div><label>System</label><select id="vdphase"><option value="2">Single phase</option><option value="1.732">Three phase</option></select></div><div><label>Material</label><select id="vdmat"><option value="12.9">Copper (K=12.9)</option><option value="21.2">Aluminum (K=21.2)</option></select></div></div>
+<div class="row"><div><label>One-way length (ft)</label><input id="vdlen" type="number" min="0" value="100"></div><div><label>Current (A)</label><input id="vda" type="number" min="0" value="20"></div></div>
+<div class="row"><div><label>Conductor AWG / kcmil</label><select id="vdawg"></select></div><div><label>System voltage (V)</label><input id="vdv" type="number" min="1" value="120"></div></div>
+<button class="action primary" id="vdcalc">Calculate voltage drop</button><div id="vdout" class="result" aria-live="polite">Enter values and calculate.</div>
+<p class="note warn">Approximation using K-factor formula. Verify conductor temperature, installation conditions, terminal ratings, applicable NEC requirements and engineering criteria. Not a conductor-sizing approval.</p>
+</section>
+
+<section id="conduit">
+<h2>Conduit Fill Calculator</h2>
+<label>Total conductor area (in²)</label><input id="cfarea" type="number" min="0" step="0.001" placeholder="Enter sum of conductor areas">
+<label>Raceway internal area (in²)</label><input id="cfinside" type="number" min="0" step="0.001" placeholder="Enter internal area from applicable table">
+<button class="action primary" id="cfcalc">Calculate fill</button><div id="cfout" class="result" aria-live="polite">Enter areas to calculate fill percentage.</div>
+<p class="note warn">This version requires you to enter verified areas. Permitted fill depends on conductor count and applicable raceway/conductor tables and rules. Do not use nominal trade size as internal area.</p>
+</section>
+
+<section id="ohm">
+<h2>Ohm's Law / Power</h2>
+<div class="row"><div><label>Voltage (V)</label><input id="ov" type="number" min="0" step="any" placeholder="V"></div><div><label>Current (A)</label><input id="oi" type="number" min="0" step="any" placeholder="A"></div></div>
+<div class="row"><div><label>Resistance (Ω)</label><input id="or" type="number" min="0" step="any" placeholder="Ω"></div><div><label>Power (W)</label><input id="op" type="number" min="0" step="any" placeholder="W"></div></div>
+<button class="action primary" id="ocalc">Calculate from any two values</button><div id="oout" class="result" aria-live="polite">Enter any two known values.</div>
+</section>
+
+<section id="panel">
+<h2>Panel & Circuit Notes</h2>
+<label>Project / panel name</label><input id="pname" placeholder="Example: Rec League - Panel A">
+<div class="row"><div><label>Circuit</label><input id="pcircuit" placeholder="Example: 12"></div><div><label>Breaker</label><input id="pbreaker" placeholder="Example: 20A / 2P"></div></div>
+<label>Load / description</label><input id="pload" placeholder="Lighting, receptacles, equipment...">
+<label>Field notes</label><textarea id="pnotes" placeholder="Record verified field observations..."></textarea>
+<button class="action primary" id="psave">Save circuit note</button><div id="plist" class="result"></div>
+</section>
+
+<section id="reports">
+<h2>Daily Job Report</h2>
+<label>Project</label><input id="rproject" placeholder="Project name">
+<div class="row"><div><label>Date</label><input id="rdate" type="date"></div><div><label>Work area</label><input id="rarea" placeholder="Floor / area"></div></div>
+<label>Work completed</label><textarea id="rwork" placeholder="Work completed today..."></textarea>
+<label>Issues / materials / manpower</label><textarea id="rissues" placeholder="Delays, manpower, material, inspections..."></textarea>
+<label>Progress (%)</label><input id="rprogress" type="number" min="0" max="100" value="0">
+<button class="action primary" id="rsave">Save daily report</button><div id="rlist" class="result"></div>
+</section>
+
+<section id="ai">
+<h2>AI Electrical Assistant</h2>
+<p>El módulo IA necesita un servicio backend HTTPS propio. No pongas una API key de OpenAI en este archivo ni en el navegador: cualquier visitante podría verla.</p>
+<label>Backend endpoint HTTPS (optional)</label><input id="aiendpoint" type="url" placeholder="https://your-secure-server.example/api/ask">
+<label>Your technical question</label><textarea id="aiquestion" placeholder="Example: Explain voltage drop calculation for a 120V single-phase branch circuit..."></textarea>
+<button class="action primary" id="aiask">Ask AI</button><div id="aiout" class="result" aria-live="polite">AI is not connected yet. Calculators and local notes work without AI.</div>
+<p class="note warn">No API key is requested or stored here. The endpoint must enforce authentication, rate limits, privacy controls and safe handling of electrical questions. AI answers are informational and must be independently verified.</p>
+</section>
+
+<section id="backup">
+<h2>Backup & Cloud Sync</h2>
+<p>Local records are stored in this browser. Export a JSON backup regularly. Cloud synchronization is not enabled in this starter version.</p>
+<button class="action primary" id="export">Export backup (.json)</button>
+<label>Import backup JSON</label><input id="importfile" type="file" accept="application/json">
+<button class="action" id="import">Import selected backup</button><div id="backupout" class="result" aria-live="polite"></div>
+<p class="note warn">GitHub Pages hosting is public. Never store customer names, addresses, panel schedules, photos, passwords or confidential project data in a public repository. For cloud sync we will add a private authenticated database in a later phase.</p>
+</section>
+<footer>Electrician Assistant 1.0 · Prototype · Verify all calculations and code references before field use.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const storeKey='electrician-assistant-v1';
+let db=JSON.parse(localStorage.getItem(storeKey)||'{"panels":[],"reports":[]}');
+function persist(){localStorage.setItem(storeKey,JSON.stringify(db));}
+function show(tab){document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===tab));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+// Keyboard/D-pad navigation: Meta Web Apps expose directional and Enter-style input.
+document.addEventListener('keydown',e=>{
+ const tabs=[...document.querySelectorAll('#nav button')];
+ const current=Math.max(0,tabs.findIndex(b=>b.classList.contains('active')));
+ if(['ArrowRight','ArrowDown'].includes(e.key)){e.preventDefault();tabs[(current+1)%tabs.length].focus();}
+ else if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();tabs[(current-1+tabs.length)%tabs.length].focus();}
+ else if(e.key==='Enter'&&document.activeElement?.matches('#nav button')){e.preventDefault();document.activeElement.click();}
+});
+const awgs=[["14",4110],["12",6530],["10",10380],["8",16510],["6",26240],["4",41740],["3",52620],["2",66360],["1",83690],["1/0",105600],["2/0",133100],["3/0",167800],["4/0",211600],["250 kcmil",250000],["300 kcmil",300000],["350 kcmil",350000],["500 kcmil",500000]];
+awgs.forEach(([n])=>{let o=document.createElement('option');o.value=n;o.textContent=n;$('vdawg').append(o)});
+const cm=Object.fromEntries(awgs.map(([n,v])=>[n,v]));
+$('vdcalc').onclick=()=>{let k=+$('vdmat').value,L=+$('vdlen').value,I=+$('vda').value,V=+$('vdv').value,ph=+$('vdphase').value,c=cm[$('vdawg').value];if(!(L>=0&&I>=0&&V>0&&c)){ $('vdout').textContent='Check inputs.';return;}let drop=ph*k*L*I/c,pct=drop/V*100;$('vdout').textContent=`Estimated voltage drop: ${drop.toFixed(2)} V\nVoltage drop: ${pct.toFixed(2)}%\nEstimated load-end voltage: ${(V-drop).toFixed(2)} V`};
+$('cfcalc').onclick=()=>{let a=+$('cfarea').value,b=+$('cfinside').value;if(!(a>0&&b>0)){$('cfout').textContent='Enter positive verified areas.';return;}let p=a/b*100;$('cfout').textContent=`Calculated fill: ${p.toFixed(2)}%\nCompare against the applicable NEC Chapter 9 tables and notes for your exact installation.`};
+$('ocalc').onclick=()=>{let V=+$('ov').value,I=+$('oi').value,R=+$('or').value,P=+$('op').value,known=[V,I,R,P].filter(x=>x>0).length;if(known<2){$('oout').textContent='Enter at least two positive known values.';return;}let out=[];if(V&&I){R=V/I;P=V*I}else if(V&&R){I=V/R;P=V*I}else if(I&&R){V=I*R;P=V*I}else if(V&&P){I=P/V;R=V/I}else if(I&&P){V=P/I;R=V/I}else if(R&&P){I=Math.sqrt(P/R);V=I*R}out.push(`Voltage: ${V.toFixed(3)} V`,`Current: ${I.toFixed(3)} A`,`Resistance: ${R.toFixed(3)} Ω`,`Power: ${P.toFixed(3)} W`);$('oout').textContent=out.join('\n')};
+function renderPanels(){$('plist').innerHTML=db.panels.map((x,i)=>`<div class="entry"><b>${esc(x.project)} · Circuit ${esc(x.circuit)}</b><br>${esc(x.breaker)} · ${esc(x.load)}<br><small>${esc(x.notes)}</small></div>`).join('')||'No saved circuit notes.'}
+function renderReports(){$('rlist').innerHTML=db.reports.map(x=>`<div class="entry"><b>${esc(x.project)} · ${esc(x.date)}</b><br>${esc(x.area)} · ${x.progress}%<br>${esc(x.work)}<br><small>${esc(x.issues)}</small></div>`).join('')||'No saved reports.'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('psave').onclick=()=>{db.panels.unshift({project:$('pname').value,circuit:$('pcircuit').value,breaker:$('pbreaker').value,load:$('pload').value,notes:$('pnotes').value});persist();renderPanels();};
+$('rsave').onclick=()=>{db.reports.unshift({project:$('rproject').value,date:$('rdate').value,area:$('rarea').value,work:$('rwork').value,issues:$('rissues').value,progress:Math.max(0,Math.min(100,+$('rprogress').value))});persist();renderReports();};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='electrician-assistant-backup.json';a.click();URL.revokeObjectURL(a.href);$('backupout').textContent='Backup export started.'};
+$('import').onclick=async()=>{let f=$('importfile').files[0];if(!f){$('backupout').textContent='Choose a JSON file first.';return;}try{let x=JSON.parse(await f.text());if(!Array.isArray(x.panels)||!Array.isArray(x.reports))throw Error();db=x;persist();renderPanels();renderReports();$('backupout').textContent='Backup imported.'}catch(e){$('backupout').textContent='Invalid backup file.'}};
+$('aiask').onclick=async()=>{let endpoint=$('aiendpoint').value.trim(),question=$('aiquestion').value.trim();if(!endpoint||!question){$('aiout').textContent='Enter a backend HTTPS endpoint and a question.';return;}if(!endpoint.startsWith('https://')){$('aiout').textContent='Endpoint must use HTTPS.';return;}$('aiout').textContent='Connecting…';try{let r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,context:'Commercial electrician assistant. US customary units. Provide cautious educational information; ask for missing details; never authorize unsafe work.'})});if(!r.ok)throw Error('HTTP '+r.status);let data=await r.json();$('aiout').textContent=data.answer||JSON.stringify(data)}catch(e){$('aiout').textContent='Could not reach the AI backend. Check the HTTPS endpoint, CORS and server status.'}};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+$('rdate').value=new Date().toISOString().slice(0,10);renderPanels();renderReports();
+</script>
+</body></html>
